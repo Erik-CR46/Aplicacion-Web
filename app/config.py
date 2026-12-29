@@ -53,6 +53,7 @@ class DevelopmentConfig(Config):
     # )
     SECRET_KEY='P@ssw0rd'
     #WTF_CSRF_ENABLED = False
+    SECURITY_PASSWORD_SALT = '123456789ab'
 
 class TestingConfig(DevelopmentConfig):
     # En los tests no enviamos tokens CSRF junto con los formularios.

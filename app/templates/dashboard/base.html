@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ current_locale }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,7 +19,7 @@
                 <span>AutoGestión</span>
             </a>
             <!-- Bootstrap: 'navbar-toggler' crea el botón hamburguesa para móviles; 'data-bs-toggle="collapse"' activa el menú colapsable -->
-            <button class="navbar-toggler" type="button" data-bs-target="#navbarApp" data-bs-toggle="collapse" aria-label="{{ _('Abrir navegación') }}">
+            <button class="navbar-toggler" type="button" data-bs-target="#navbarApp" data-bs-toggle="collapse" aria-label="{{ _('Open navigation') }}">
                 <!-- Bootstrap: 'navbar-toggler-icon' dibuja el icono del botón de menú -->
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -31,11 +31,17 @@
                     <!-- Bootstrap: 'nav-item' define cada elemento dentro de la navegación -->
                     <li class="nav-item">
                         <!-- Bootstrap: 'nav-link' aplica estilo de enlace de navegación -->
-                        <a class="nav-link" href="{{ url_for('tasks.index') }}">{{ _('Inicio') }}</a>
+                        <a class="nav-link{% if request.endpoint == 'tasks.index' %} active{% endif %}" href="{{ url_for('tasks.index') }}">{{ _('My vehicles') }}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('tasks.create') }}">{{ _('Añadir coche') }}</a>
+                        <a class="nav-link{% if request.endpoint == 'tasks.catalog' %} active{% endif %}" href="{{ url_for('tasks.catalog') }}">{{ _('Catalog') }}</a>
                     </li>
+
+                    {% if current_user.is_authenticated and current_user.role and current_user.role.name == 'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('tasks.admin_panel') }}">{{ _('Panel de administracion') }}</a>
+                        </li>
+                    {% endif %}
                 </ul>
 
                 <!-- Bootstrap: 'navbar-nav' crea una lista de navegación; 'ms-auto' empuja este bloque hacia la derecha -->
@@ -44,7 +50,17 @@
                     <li class="nav-item dropdown dropstart">
                         <!-- Bootstrap: 'dropdown-toggle' marca este enlace como activador del menú; 'nav-link' lo estiliza como enlace de navegación -->
                         <a href="#" class="nav-link dropdown-toggle fleet-profile" data-bs-toggle="dropdown">
-                            <img src="{{ url_for('static', filename='img/profile.png') }}" width="34" height="34" alt="">
+                            {% if current_user.is_authenticated and current_user.avatar %}
+                                <img src="{{ url_for('tasks.document', id=current_user.avatar.id)}}"
+                                    width="34" height="34"
+                                    class="rounded-circle"
+                                    alt="{{ _('Profile photo of %(username)s', username=current_user.username) }}">
+                            {% else %}
+                                <img src="{{ url_for('static', filename='img/profile.png') }}" 
+                                    width="34" height="34"
+                                    class="rounded-circle" 
+                                    alt="">
+                            {% endif %}
                             <span>{{ current_user.username }}</span>
                         </a>
                         <!-- Bootstrap: 'dropdown-menu' crea el menú desplegable -->
@@ -54,7 +70,7 @@
                                 <a class="dropdown-item" href=" {{url_for('auth.profile')}} ">{{ _('Profile') }}</a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="{{ url_for('auth.logout') }}">{{ _('Cerrar sesión') }}</a>
+                                <a class="dropdown-item" href="{{ url_for('auth.logout') }}">{{ _('Log out') }}</a>
                             </li>
                         </ul>
                     </li>
@@ -65,15 +81,14 @@
     </nav>
 
     <main class="dashboard-shell">
-        {% with messages = get_flashed_messages(category_filter='success') %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 <div class="dashboard-alerts">
-                    {% for message in messages %}
-                        <!-- Bootstrap: 'alert' crea un mensaje de alerta; 'alert-success' le da color verde de éxito; 'alert-dismissible' permite cerrar la alerta; 'fade show' añade la animación de aparición -->
-                        <div class="alert alert-success alert-dismissible fade show" role="status">
+                    {% for category, message in messages %}
+                        {% set alert_category = category if category in ['success', 'danger', 'warning', 'info'] else 'info' %}
+                        <div class="alert alert-{{ alert_category }} alert-dismissible fade show" role="alert">
                             {{ message }}
-                            <!-- Bootstrap: 'btn-close' crea el botón de cerrar la alerta; 'data-bs-dismiss="alert"' permite ocultarla -->
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('Cerrar') }}"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('Close') }}"></button>
                         </div>
                     {% endfor %}
                 </div>

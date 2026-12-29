@@ -19,7 +19,6 @@ class User(db.Model):
     username = db.Column(db.String(80), unique=True, nullable=False)
     pwhash = db.Column(db.String(128), nullable=False)
     email = db.Column(db.String(255), nullable=False, unique=True)
-    email_cofirmed_at = db.Column(db.DateTime())
 
     first_name = db.Column(db.String(100), nullable=False)
     last_name = db.Column(db.String(100), nullable=False)
@@ -33,6 +32,12 @@ class User(db.Model):
     social_networks = relationship('SocialNetwork', lazy='joined', secondary='user_social_networks')
     
     lang = db.Column(db.Enum(LangChoices), default=LangChoices.EN)
+
+    role_id = db.Column(db.Integer, db.ForeignKey('roles.id'), nullable=True)
+    role = relationship('Roles', lazy='joined')
+
+    email_confirmed = db.Column(db.DateTime(), nullable=True)
+
     
     def __init__(self, username, password):
         self.username = username
@@ -61,7 +66,8 @@ class User(db.Model):
     def serialize(self):
         return {
             'id':self.id,
-            'user':self.username
+            'user':self.username,
+            'email_confirmed': self.email_confirmed
         }
 
     # Devuelve el identificador que Flask-Login guardara en la sesion.
@@ -86,4 +92,9 @@ class Address(db.Model):
     id= db.Column(db.Integer(), primary_key=True)
     address= db.Column(db.String(250), unique=True)
 
+
+class Roles(db.Model):
+    __tablename__ = 'roles'
+    id= db.Column(db.Integer(), primary_key=True)
+    name= db.Column(db.String(250), unique=True)
 

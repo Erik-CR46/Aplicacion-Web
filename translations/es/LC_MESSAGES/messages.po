@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 22:39+0200\n"
+"POT-Creation-Date: 2026-12-27 18:00+0100\n"
 "PO-Revision-Date: 2026-10-21 22:38+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -18,226 +18,321 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/auth/controllers.py:30 app/auth/controllers.py:72
+#: app/auth/controllers.py:35 app/auth/controllers.py:91
 msgid "You are already logged in."
 msgstr "Ya has iniciado sesión."
 
-#: app/auth/controllers.py:43
+#: app/auth/controllers.py:49
 msgid "Username already exists. Please choose a different one."
 msgstr "Ese nombre de usuario ya existe. Elige otro."
 
-#: app/auth/controllers.py:56
+#: app/auth/controllers.py:59
+msgid "That email address is already registered. Please use another one."
+msgstr "Ese correo electrónico ya está registrado. Usa otro."
+
+#: app/auth/controllers.py:75
 msgid "Registration successful! You can now log in."
 msgstr "¡Registro completado! Ya puedes iniciar sesión."
 
-#: app/auth/controllers.py:60 app/auth/controllers.py:102
+#: app/auth/controllers.py:79 app/auth/controllers.py:121
 msgid "Form validation failed. Please check your input."
 msgstr "No se pudo validar el formulario. Revisa los datos introducidos."
 
-#: app/auth/controllers.py:86
+#: app/auth/controllers.py:105
 msgid "Invalid username or password."
 msgstr "El usuario o la contraseña no son válidos."
 
-#: app/auth/controllers.py:97
-msgid "You have succesfully logged in."
+#: app/auth/controllers.py:116
+msgid "You have successfully logged in."
 msgstr "Has iniciado sesión correctamente."
 
-#: app/auth/forms.py:7 app/auth/forms.py:18 app/templates/user/index.html:38
-#: app/templates/user/index.html:88
+#: app/auth/controllers.py:199
+msgid "This email address is already in use."
+msgstr "Esta dirección de correo electrónico ya está en uso."
+
+#: app/auth/controllers.py:205
+msgid "Choose a PNG, JPG or GIF image."
+msgstr "Elige una imagen PNG, JPG o GIF."
+
+#: app/auth/controllers.py:226
+msgid "Profile updated successfully."
+msgstr "El perfil se ha actualizado correctamente."
+
+#: app/auth/controllers.py:243
+msgid "Language updated successfully."
+msgstr "El idioma se ha actualizado correctamente."
+
+#: app/auth/controllers.py:245
+msgid "Please select a valid language."
+msgstr "Selecciona un idioma válido."
+
+#: app/auth/forms.py:7 app/auth/forms.py:21 app/auth/forms.py:34
+#: app/templates/user/index.html:38 app/templates/user/index.html:88
+#: app/templates/user/profile.html:45
 msgid "Username"
 msgstr "Usuario"
 
-#: app/auth/forms.py:7 app/auth/forms.py:9 app/auth/forms.py:13
-#: app/auth/forms.py:18 app/auth/forms.py:19 app/tasks/forms.py:7
+#: app/auth/forms.py:7 app/auth/forms.py:8 app/auth/forms.py:9
+#: app/auth/forms.py:10 app/auth/forms.py:12 app/auth/forms.py:16
+#: app/auth/forms.py:21 app/auth/forms.py:22 app/auth/forms.py:25
+#: app/auth/forms.py:26 app/auth/forms.py:27 app/auth/forms.py:31
+#: app/tasks/forms.py:7
 msgid "This field is required."
 msgstr "Este campo es obligatorio."
 
-#: app/auth/forms.py:8 app/auth/forms.py:19 app/templates/user/index.html:46
-#: app/templates/user/index.html:96
+#: app/auth/forms.py:8 app/auth/forms.py:27 app/templates/user/index.html:96
+#: app/templates/user/profile.html:50
+msgid "Email"
+msgstr "Correo electrónico"
+
+#: app/auth/forms.py:9 app/auth/forms.py:25 app/templates/user/index.html:104
+#: app/templates/user/profile.html:35
+msgid "First name"
+msgstr "Nombre"
+
+#: app/auth/forms.py:10 app/auth/forms.py:26 app/templates/user/index.html:112
+#: app/templates/user/profile.html:40
+msgid "Last name"
+msgstr "Apellidos"
+
+#: app/auth/forms.py:11 app/auth/forms.py:22 app/auth/forms.py:35
+#: app/templates/user/index.html:46 app/templates/user/index.html:120
 msgid "Password"
 msgstr "Contraseña"
 
-#: app/auth/forms.py:10 app/auth/forms.py:14
+#: app/auth/forms.py:13 app/auth/forms.py:17 app/auth/forms.py:37
+#: app/auth/forms.py:41
 msgid "Passwords must match."
 msgstr "Las contraseñas deben coincidir."
 
-#: app/auth/forms.py:12 app/templates/user/index.html:104
+#: app/auth/forms.py:15 app/auth/forms.py:39 app/templates/user/index.html:128
 msgid "Confirm Password"
 msgstr "Confirmar contraseña"
 
-#: app/tasks/controllers.py:60
-msgid "The registry has been created successfully"
-msgstr "El vehículo se ha creado correctamente"
+#: app/auth/forms.py:28 app/templates/user/profile.html:15
+#: app/templates/user/profile_edit.html:19
+msgid "Profile photo"
+msgstr "Foto de perfil"
 
-#: app/tasks/controllers.py:68
-msgid "Task removed successfully!"
-msgstr "¡Vehículo eliminado correctamente!"
+#: app/auth/forms.py:31 app/templates/user/profile.html:56
+msgid "Address"
+msgstr "Dirección"
 
-#: app/tasks/controllers.py:118
-msgid "Task updated successfully!"
-msgstr "¡Vehículo actualizado correctamente!"
+#: app/auth/forms.py:45
+msgid "Social network"
+msgstr "Red social"
+
+#: app/auth/forms.py:48 app/templates/user/profile.html:66
+msgid "Language"
+msgstr "Idioma"
+
+#: app/auth/forms.py:48 app/templates/user/profile.html:69
+msgid "Spanish"
+msgstr "Español"
+
+#: app/auth/forms.py:48 app/templates/user/profile.html:69
+msgid "English"
+msgstr "Inglés"
+
+#: app/tasks/controllers.py:61
+msgid "Vehicle created successfully."
+msgstr "El vehículo se ha creado correctamente."
+
+#: app/tasks/controllers.py:69
+msgid "Vehicle deleted successfully."
+msgstr "El vehículo se ha eliminado correctamente."
+
+#: app/tasks/controllers.py:119
+msgid "Vehicle updated successfully."
+msgstr "El vehículo se ha actualizado correctamente."
 
 #: app/tasks/forms.py:7
-msgid "Modelo"
+msgid "Model"
 msgstr "Modelo"
 
 #: app/tasks/forms.py:8
-msgid "Kilómetros"
-msgstr "Kilómetros"
+msgid "Mileage"
+msgstr "Kilometraje"
 
 #: app/tasks/forms.py:9
-msgid "CV"
-msgstr "CV"
+msgid "Horsepower"
+msgstr "Potencia"
 
 #: app/tasks/forms.py:10
-msgid "Precio"
+msgid "Price"
 msgstr "Precio"
 
 #: app/tasks/forms.py:11
-msgid "Ubicación"
+msgid "Location"
 msgstr "Ubicación"
 
 #: app/tasks/forms.py:12
-msgid "Combustible"
+msgid "Fuel"
 msgstr "Combustible"
 
 #: app/tasks/forms.py:13
-msgid "Archivo"
+msgid "File"
 msgstr "Archivo"
 
 #: app/tasks/forms.py:14
-msgid "Marca"
+msgid "Brand"
 msgstr "Marca"
 
 #: app/tasks/forms.py:17 app/tasks/forms.py:20
-msgid "Etiqueta"
+msgid "Tag"
 msgstr "Etiqueta"
 
 #: app/templates/dashboard/base.html:22
-msgid "Abrir navegación"
+msgid "Open navigation"
 msgstr "Abrir navegación"
 
 #: app/templates/dashboard/base.html:34
-msgid "Inicio"
+msgid "Home"
 msgstr "Inicio"
+
+#: app/templates/dashboard/base.html
+msgid "My vehicles"
+msgstr "Tus coches"
+
+#: app/templates/dashboard/base.html
+msgid "Catalog"
+msgstr "Catálogo"
 
 #: app/templates/dashboard/base.html:37
 #: app/templates/dashboard/tasks/create.html:3
 #: app/templates/dashboard/tasks/create.html:9
 #: app/templates/dashboard/tasks/index.html:15
 #: app/templates/dashboard/tasks/index.html:87
-msgid "Añadir coche"
-msgstr "Añadir coche"
+msgid "Add vehicle"
+msgstr "Añadir vehículo"
 
-#: app/templates/dashboard/base.html:54
+#: app/templates/dashboard/base.html:51
+#, python-format
+msgid "Profile photo of %(username)s"
+msgstr "Foto de perfil de %(username)s"
+
+#: app/templates/dashboard/base.html:64 app/templates/user/profile.html:3
+#: app/templates/user/profile.html:26
 msgid "Profile"
 msgstr "Perfil"
 
-#: app/templates/dashboard/base.html:57
-msgid "Cerrar sesión"
+#: app/templates/dashboard/base.html:67
+msgid "Log out"
 msgstr "Cerrar sesión"
 
-#: app/templates/dashboard/base.html:76
-msgid "Cerrar"
+#: app/templates/dashboard/base.html:86
+msgid "Close"
 msgstr "Cerrar"
 
 #: app/templates/dashboard/tasks/_form.html:160
-msgid "Guardar"
+#: app/templates/user/profile_edit.html:135
+msgid "Save"
 msgstr "Guardar"
 
 #: app/templates/dashboard/tasks/create.html:8
 #: app/templates/dashboard/tasks/update.html:8
-msgid "COLECCIÓN"
-msgstr "COLECCIÓN"
+msgid "Collection"
+msgstr "Colección"
 
 #: app/templates/dashboard/tasks/create.html:10
-msgid "Completa los datos para añadir un vehículo."
+msgid "Complete the details to add a vehicle."
 msgstr "Completa los datos para añadir un vehículo."
 
 #: app/templates/dashboard/tasks/index.html:4
-msgid "Coches"
-msgstr "Coches"
+#: app/templates/dashboard/tasks/index.html:39
+msgid "Vehicles"
+msgstr "Vehículos"
 
 #: app/templates/dashboard/tasks/index.html:10
-msgid "TU ESPACIO DE TRABAJO"
+msgid "YOUR WORKSPACE"
 msgstr "TU ESPACIO DE TRABAJO"
 
 #: app/templates/dashboard/tasks/index.html:11
-msgid "Gestión de vehículos"
+msgid "Vehicle management"
 msgstr "Gestión de vehículos"
 
 #: app/templates/dashboard/tasks/index.html:12
-msgid "Administra los coches de tu colección desde un solo lugar."
-msgstr "Administra los coches de tu colección desde un solo lugar."
+msgid "Manage your collection of vehicles in one place."
+msgstr "Administra tu colección de vehículos desde un solo lugar."
 
 #: app/templates/dashboard/tasks/index.html:23
-msgid "RESUMEN"
+msgid "OVERVIEW"
 msgstr "RESUMEN"
 
 #: app/templates/dashboard/tasks/index.html:24
-msgid "Tu colección"
+msgid "Your collection"
 msgstr "Tu colección"
 
+#: app/templates/dashboard/tasks/index.html
+msgid "All vehicles"
+msgstr "Todos los coches"
+
+#: app/templates/dashboard/tasks/index.html
+msgid "CATALOG"
+msgstr "CATÁLOGO"
+
+#: app/templates/dashboard/tasks/index.html
+msgid "Browse all vehicles in the catalog."
+msgstr "Explora todos los coches del catálogo."
+
 #: app/templates/dashboard/tasks/index.html:26
-msgid "coches registrados"
-msgstr "coches registrados"
+msgid "vehicles registered"
+msgstr "vehículos registrados"
 
 #: app/templates/dashboard/tasks/index.html:29
-msgid "En esta página"
+msgid "On this page"
 msgstr "En esta página"
-
-#: app/templates/dashboard/tasks/index.html:39
-msgid "Vehículos"
-msgstr "Vehículos"
 
 #: app/templates/dashboard/tasks/index.html:40
 #, python-format
-msgid "Mostrando %(shown)s de %(total)s"
+msgid "Showing %(shown)s of %(total)s"
 msgstr "Mostrando %(shown)s de %(total)s"
 
 #: app/templates/dashboard/tasks/index.html:73
-msgid "Editar"
+msgid "Edit"
 msgstr "Editar"
 
 #: app/templates/dashboard/tasks/index.html:74
-msgid "Eliminar"
+msgid "Delete"
 msgstr "Eliminar"
 
 #: app/templates/dashboard/tasks/index.html:85
-msgid "Aún no hay coches"
-msgstr "Aún no hay coches"
+msgid "No vehicles yet"
+msgstr "Aún no hay vehículos"
 
 #: app/templates/dashboard/tasks/index.html:86
-msgid "Añade el primero para empezar a organizar tu colección."
-msgstr "Añade el primero para empezar a organizar tu colección."
+msgid "Add your first vehicle to start organizing your collection."
+msgstr "Añade el primer vehículo para empezar a organizar tu colección."
 
 #: app/templates/dashboard/tasks/update.html:3
 #: app/templates/dashboard/tasks/update.html:9
-msgid "Editar coche"
-msgstr "Editar coche"
+msgid "Edit vehicle"
+msgstr "Editar vehículo"
 
 #: app/templates/dashboard/tasks/update.html:10
-msgid "Actualiza los datos y gestiona los archivos o etiquetas del vehículo."
-msgstr "Actualiza los datos y gestiona los archivos o etiquetas del vehículo."
+msgid "Update the details and manage this vehicle’s files and tags."
+msgstr ""
+"Actualiza los datos y administra los archivos y las etiquetas de este "
+"vehículo."
 
 #: app/templates/dashboard/tasks/update.html:22
-msgid "Archivo actual:"
+msgid "Current file:"
 msgstr "Archivo actual:"
 
 #: app/templates/dashboard/tasks/update.html:24
-msgid "Todavía no hay ningún archivo subido."
-msgstr "Todavía no hay ningún archivo subido."
+msgid "No file has been uploaded yet."
+msgstr "Todavía no se ha subido ningún archivo."
 
 #: app/templates/dashboard/tasks/update.html:32
-msgid "Etiquetas"
+msgid "Tags"
 msgstr "Etiquetas"
 
 #: app/templates/dashboard/tasks/tag/assing.html:9
-msgid "Añadir etiqueta"
+msgid "Add tag"
 msgstr "Añadir etiqueta"
 
 #: app/templates/dashboard/tasks/tag/index.html:8
-msgid "Quitar"
+msgid "Remove"
 msgstr "Quitar"
 
 #: app/templates/macro/pagination.html:6
@@ -259,7 +354,7 @@ msgid "Next page"
 msgstr "Página siguiente"
 
 #: app/templates/user/index.html:8 app/templates/user/index.html:32
-#: app/templates/user/index.html:53 app/templates/user/index.html:116
+#: app/templates/user/index.html:53 app/templates/user/index.html:140
 msgid "Login"
 msgstr "Iniciar sesión"
 
@@ -268,7 +363,7 @@ msgid "Don't have an account?"
 msgstr "¿No tienes una cuenta?"
 
 #: app/templates/user/index.html:58 app/templates/user/index.html:82
-#: app/templates/user/index.html:111
+#: app/templates/user/index.html:135
 msgid "Sign up"
 msgstr "Registrarse"
 
@@ -282,19 +377,224 @@ msgstr ""
 "¡Nos alegra tenerte de vuelta! Si necesitas algo, estamos aquí para "
 "ayudarte."
 
-#: app/templates/user/index.html:114
+#: app/templates/user/index.html:138
 msgid "Already have an account?"
 msgstr "¿Ya tienes una cuenta?"
 
-#: app/templates/user/index.html:126
+#: app/templates/user/index.html:150
 msgid "WELCOME!"
 msgstr "¡TE DAMOS LA BIENVENIDA!"
 
-#: app/templates/user/index.html:129
+#: app/templates/user/index.html:153
 msgid ""
 "We are delighted to have you here. If you need any assistance, feel free "
 "to reach out."
 msgstr "Nos encanta que estés aquí. Si necesitas ayuda, no dudes en contactarnos."
+
+#: app/templates/user/profile.html:25 app/templates/user/profile_edit.html:43
+msgid "My account"
+msgstr "Mi cuenta"
+
+#: app/templates/user/profile.html:32 app/templates/user/profile_edit.html:50
+msgid "Your personal details"
+msgstr "Tus datos personales"
+
+#: app/templates/user/profile.html:37 app/templates/user/profile.html:42
+#: app/templates/user/profile.html:47 app/templates/user/profile.html:52
+#: app/templates/user/profile.html:61 app/templates/user/profile.html:71
+msgid "Not provided"
+msgstr "No indicado"
+
+#: app/templates/user/profile.html:79
+msgid "Back to home"
+msgstr "Volver al inicio"
+
+msgid "Admin panel"
+msgstr "Panel de administración"
+
+msgid "ADMINISTRATION"
+msgstr "ADMINISTRACIÓN"
+
+msgid "Manage the catalog and review your marketplace activity."
+msgstr "Gestiona el catálogo y revisa la actividad del mercado."
+
+msgid "Administrator"
+msgstr "Administrador"
+
+msgid "Platform statistics"
+msgstr "Estadísticas de la plataforma"
+
+msgid "Registered users"
+msgstr "Usuarios registrados"
+
+msgid "Accounts on the platform"
+msgstr "Cuentas en la plataforma"
+
+msgid "Cars in catalog"
+msgstr "Coches en el catálogo"
+
+msgid "Vehicle listings"
+msgstr "Anuncios de vehículos"
+
+msgid "Brands"
+msgstr "Marcas"
+
+msgid "Available brands"
+msgstr "Marcas disponibles"
+
+msgid "Catalog tags"
+msgstr "Etiquetas del catálogo"
+
+msgid "Fuel types"
+msgstr "Tipos de combustible"
+
+msgid "Available fuel types"
+msgstr "Tipos de combustible disponibles"
+
+msgid "CATALOG SETTINGS"
+msgstr "CONFIGURACIÓN DEL CATÁLOGO"
+
+msgid "Manage catalog options"
+msgstr "Gestionar opciones del catálogo"
+
+msgid "Changes here are available when users create or edit a vehicle."
+msgstr "Estos cambios estarán disponibles al crear o editar un vehículo."
+
+msgid "VEHICLE MAKES"
+msgstr "MARCAS DE VEHÍCULOS"
+
+msgid "Brand name"
+msgstr "Nombre de la marca"
+
+msgid "Example: Toyota"
+msgstr "Ejemplo: Toyota"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Delete brand"
+msgstr "Eliminar marca"
+
+msgid "No brands have been added yet."
+msgstr "Todavía no se han añadido marcas."
+
+msgid "SEARCH AND FILTERS"
+msgstr "BÚSQUEDA Y FILTROS"
+
+msgid "Tag name"
+msgstr "Nombre de la etiqueta"
+
+msgid "Example: automatic"
+msgstr "Ejemplo: automático"
+
+msgid "Delete tag"
+msgstr "Eliminar etiqueta"
+
+msgid "No tags have been added yet."
+msgstr "Todavía no se han añadido etiquetas."
+
+msgid "VEHICLE SPECIFICATIONS"
+msgstr "ESPECIFICACIONES DEL VEHÍCULO"
+
+msgid "Fuel type"
+msgstr "Tipo de combustible"
+
+msgid "Fuel type name"
+msgstr "Nombre del tipo de combustible"
+
+msgid "Example: Hybrid"
+msgstr "Ejemplo: híbrido"
+
+msgid "Delete fuel type"
+msgstr "Eliminar tipo de combustible"
+
+msgid "No fuel types have been added yet."
+msgstr "Todavía no se han añadido tipos de combustible."
+
+msgid "Please enter a valid name."
+msgstr "Introduce un nombre válido."
+
+msgid "Brand added successfully."
+msgstr "Marca añadida correctamente."
+
+msgid "Tag added successfully."
+msgstr "Etiqueta añadida correctamente."
+
+msgid "Fuel type added successfully."
+msgstr "Tipo de combustible añadido correctamente."
+
+msgid "Brand deleted successfully."
+msgstr "Marca eliminada correctamente."
+
+msgid "Tag deleted successfully."
+msgstr "Etiqueta eliminada correctamente."
+
+msgid "Fuel type deleted successfully."
+msgstr "Tipo de combustible eliminado correctamente."
+
+msgid "This brand is assigned to vehicles and cannot be deleted."
+msgstr "Esta marca está asignada a vehículos y no se puede eliminar."
+
+msgid "This tag is assigned to vehicles and cannot be deleted."
+msgstr "Esta etiqueta está asignada a vehículos y no se puede eliminar."
+
+msgid "This fuel type is assigned to vehicles and cannot be deleted."
+msgstr "Este tipo de combustible está asignado a vehículos y no se puede eliminar."
+
+msgid "Invalid delete request."
+msgstr "La solicitud de eliminación no es válida."
+
+msgid "Brand name cannot be empty."
+msgstr "El nombre de la marca no puede estar vacío."
+
+msgid "That brand already exists."
+msgstr "Esa marca ya existe."
+
+msgid "Tag name cannot be empty."
+msgstr "El nombre de la etiqueta no puede estar vacío."
+
+msgid "That tag already exists."
+msgstr "Esa etiqueta ya existe."
+
+msgid "Fuel type cannot be empty."
+msgstr "El tipo de combustible no puede estar vacío."
+
+msgid "That fuel type already exists."
+msgstr "Ese tipo de combustible ya existe."
+
+#: app/templates/user/profile.html:83 app/templates/user/profile_edit.html:3
+#: app/templates/user/profile_edit.html:44
+msgid "Edit profile"
+msgstr "Editar perfil"
+
+#: app/templates/user/profile_edit.html:15
+msgid "Click to change your photo"
+msgstr "Haz clic para cambiar la foto"
+
+#: app/templates/user/profile_edit.html:25
+#: app/templates/user/profile_edit.html:35
+msgid "Choose a profile photo"
+msgstr "Foto de perfil"
+
+#: app/templates/user/profile_edit.html:37
+msgid "Change photo"
+msgstr "Cambiar foto"
+
+#: app/templates/user/profile_edit.html:62
+msgid "General information"
+msgstr "Información general"
+
+#: app/templates/user/profile_edit.html:100
+msgid "User and password"
+msgstr "Usuario y contraseña"
+
+#: app/templates/user/profile_edit.html:132
+msgid "Discard"
+msgstr "Descartar"
+
+#: app/templates/user/profile_edit.html:145
+msgid "Change language"
+msgstr "Cambiar idioma"
 
 #~ msgid "d"
 #~ msgstr ""
@@ -657,4 +957,100 @@ msgstr "Nos encanta que estés aquí. Si necesitas ayuda, no dudes en contactarn
 
 #~ msgid "Not a valid float value."
 #~ msgstr ""
+
+#~ msgid "The registry has been created successfully"
+#~ msgstr "El vehículo se ha creado correctamente"
+
+#~ msgid "Task removed successfully!"
+#~ msgstr "¡Vehículo eliminado correctamente!"
+
+#~ msgid "Kilómetros"
+#~ msgstr "Kilómetros"
+
+#~ msgid "CV"
+#~ msgstr "CV"
+
+#~ msgid "Precio"
+#~ msgstr "Precio"
+
+#~ msgid "Ubicación"
+#~ msgstr "Ubicación"
+
+#~ msgid "Combustible"
+#~ msgstr "Combustible"
+
+#~ msgid "Archivo"
+#~ msgstr "Archivo"
+
+#~ msgid "Marca"
+#~ msgstr "Marca"
+
+#~ msgid "Etiqueta"
+#~ msgstr "Etiqueta"
+
+#~ msgid "Abrir navegación"
+#~ msgstr "Abrir navegación"
+
+#~ msgid "Inicio"
+#~ msgstr "Inicio"
+
+#~ msgid "Añadir coche"
+#~ msgstr "Añadir coche"
+
+#~ msgid "Cerrar sesión"
+#~ msgstr "Cerrar sesión"
+
+#~ msgid "Cerrar"
+#~ msgstr "Cerrar"
+
+#~ msgid "Guardar"
+#~ msgstr "Guardar"
+
+#~ msgid "Completa los datos para añadir un vehículo."
+#~ msgstr "Completa los datos para añadir un vehículo."
+
+#~ msgid "Coches"
+#~ msgstr "Coches"
+
+#~ msgid "TU ESPACIO DE TRABAJO"
+#~ msgstr "TU ESPACIO DE TRABAJO"
+
+#~ msgid "Gestión de vehículos"
+#~ msgstr "Gestión de vehículos"
+
+#~ msgid "Administra los coches de tu colección desde un solo lugar."
+#~ msgstr "Administra los coches de tu colección desde un solo lugar."
+
+#~ msgid "En esta página"
+#~ msgstr "En esta página"
+
+#~ msgid "Eliminar"
+#~ msgstr "Eliminar"
+
+#~ msgid "Aún no hay coches"
+#~ msgstr "Aún no hay coches"
+
+#~ msgid "Añade el primero para empezar a organizar tu colección."
+#~ msgstr "Añade el primero para empezar a organizar tu colección."
+
+#~ msgid "Editar coche"
+#~ msgstr "Editar coche"
+
+#~ msgid "Actualiza los datos y gestiona los archivos o etiquetas del vehículo."
+#~ msgstr "Actualiza los datos y gestiona los archivos o etiquetas del vehículo."
+
+#~ msgid "Archivo actual:"
+#~ msgstr "Archivo actual:"
+
+#~ msgid "Todavía no hay ningún archivo subido."
+#~ msgstr "Todavía no hay ningún archivo subido."
+
+#~ msgid "Etiquetas"
+#~ msgstr "Etiquetas"
+
+#~ msgid "Añadir etiqueta"
+#~ msgstr "Añadir etiqueta"
+
+#~ msgid "Quitar"
+#~ msgstr "Quitar"
 

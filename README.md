@@ -2,6 +2,8 @@
 
 Aplicación web desarrollada con Flask que permite gestionar un listado de coches (CRUD: Crear, Leer, Actualizar, Eliminar).
 
+> **Guía completa para entender la aplicación:** [documentacion/guia-facil.md](documentacion/guia-facil.md). Explica el recorrido desde que se pulsa un botón hasta que se consulta o guarda información, con palabras sencillas. Para el funcionamiento actual del proyecto, usa esa guía como referencia.
+
 ---
 
 ## Estructura del Proyecto
@@ -115,9 +117,20 @@ pip install -r requirements.txt
 
 ```bash
 flask db upgrade
+flask seed-demo
 ```
 
-Esto crea la base de datos SQLite (`app.db`) y aplica las migraciones (crea las tablas).
+Esto crea la estructura de SQLite y carga los datos de ejemplo: roles `admin` y `user`, cuentas `admin`, `user1` y `user2`, y 10 coches ilustrados para cada cuenta. El comando `seed-demo` solo acepta un archivo SQLite dentro de `instance/`; no añade estos datos a MySQL ni a una base de datos fuera de esa carpeta.
+
+Credenciales iniciales de las cuentas creadas por el comando:
+
+| Usuario | Contraseña |
+|---|---|
+| `admin` | `admin123` |
+| `user1` | `user123` |
+| `user2` | `user123` |
+
+Son credenciales públicas de demostración, únicamente para desarrollo local. El comando no cambia la contraseña de una cuenta que ya existía.
 
 ### 5. Ejecutar la aplicación
 

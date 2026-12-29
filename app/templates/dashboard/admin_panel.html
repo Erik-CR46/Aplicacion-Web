@@ -1,0 +1,170 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ _('Admin panel') }} | AutoGestión{% endblock %}
+
+{% block content %}
+<div class="container-fluid admin-page">
+    <header class="admin-page-heading">
+        <div>
+            <p class="fleet-eyebrow">{{ _('ADMINISTRATION') }}</p>
+            <h1>{{ _('Admin panel') }}</h1>
+            <p class="fleet-subtitle">{{ _('Manage the catalog and review your marketplace activity.') }}</p>
+        </div>
+        <span class="admin-heading-badge">{{ _('Administrator') }}</span>
+    </header>
+
+    <section class="admin-stats-grid" aria-label="{{ _('Platform statistics') }}">
+        <article class="admin-stat-card admin-stat-users">
+            <span class="admin-stat-icon" aria-hidden="true">U</span>
+            <p>{{ _('Registered users') }}</p>
+            <strong>{{ counts.users }}</strong>
+            <span class="admin-stat-caption">{{ _('Accounts on the platform') }}</span>
+        </article>
+        <article class="admin-stat-card admin-stat-vehicles">
+            <span class="admin-stat-icon" aria-hidden="true">C</span>
+            <p>{{ _('Cars in catalog') }}</p>
+            <strong>{{ counts.vehicles }}</strong>
+            <span class="admin-stat-caption">{{ _('Vehicle listings') }}</span>
+        </article>
+        <article class="admin-stat-card admin-stat-brands">
+            <span class="admin-stat-icon" aria-hidden="true">M</span>
+            <p>{{ _('Brands') }}</p>
+            <strong>{{ counts.brands }}</strong>
+            <span class="admin-stat-caption">{{ _('Available brands') }}</span>
+        </article>
+        <article class="admin-stat-card admin-stat-tags">
+            <span class="admin-stat-icon" aria-hidden="true">#</span>
+            <p>{{ _('Tags') }}</p>
+            <strong>{{ counts.tags }}</strong>
+            <span class="admin-stat-caption">{{ _('Catalog tags') }}</span>
+        </article>
+        <article class="admin-stat-card admin-stat-fuel">
+            <span class="admin-stat-icon" aria-hidden="true">F</span>
+            <p>{{ _('Fuel types') }}</p>
+            <strong>{{ counts.gasoline_types }}</strong>
+            <span class="admin-stat-caption">{{ _('Available fuel types') }}</span>
+        </article>
+    </section>
+
+    <div class="admin-section-heading">
+        <div>
+            <p class="fleet-eyebrow">{{ _('CATALOG SETTINGS') }}</p>
+            <h2>{{ _('Manage catalog options') }}</h2>
+        </div>
+        <p class="fleet-muted">{{ _('Changes here are available when users create or edit a vehicle.') }}</p>
+    </div>
+
+    <div class="row g-4">
+        <section class="col-12 col-xl-4">
+            <article class="card admin-resource-card h-100">
+                <div class="admin-resource-heading">
+                    <div>
+                        <span class="admin-resource-kicker">{{ _('VEHICLE MAKES') }}</span>
+                        <h2>{{ _('Brands') }}</h2>
+                    </div>
+                    <span class="admin-resource-count">{{ brands|length }}</span>
+                </div>
+
+                <form method="post" action="{{ url_for('tasks.admin_add_brand') }}" class="admin-entry-form">
+                    {{ brand_form.hidden_tag() }}
+                    <label for="{{ brand_form.name.id }}">{{ _('Brand name') }}</label>
+                    <div class="admin-entry-row">
+                        {{ brand_form.name(class="form-control", placeholder=_("Example: Toyota"), maxlength="255") }}
+                        <button class="btn btn-primary" type="submit">{{ _('Add') }}</button>
+                    </div>
+                </form>
+
+                <ul class="admin-item-list">
+                    {% for brand in brands %}
+                        <li class="admin-item">
+                            <span>{{ brand.name }}</span>
+                            <form method="post" action="{{ url_for('tasks.admin_delete_brand', item_id=brand.id) }}">
+                                {{ delete_form.hidden_tag() }}
+                                <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ _('Delete brand') }}">
+                                    {{ _('Delete') }}
+                                </button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="admin-empty-item">{{ _('No brands have been added yet.') }}</li>
+                    {% endfor %}
+                </ul>
+            </article>
+        </section>
+
+        <section class="col-12 col-xl-4">
+            <article class="card admin-resource-card h-100">
+                <div class="admin-resource-heading">
+                    <div>
+                        <span class="admin-resource-kicker">{{ _('SEARCH AND FILTERS') }}</span>
+                        <h2>{{ _('Tags') }}</h2>
+                    </div>
+                    <span class="admin-resource-count">{{ tags|length }}</span>
+                </div>
+
+                <form method="post" action="{{ url_for('tasks.admin_add_tag') }}" class="admin-entry-form">
+                    {{ tag_form.hidden_tag() }}
+                    <label for="{{ tag_form.name.id }}">{{ _('Tag name') }}</label>
+                    <div class="admin-entry-row">
+                        {{ tag_form.name(class="form-control", placeholder=_("Example: automatic"), maxlength="255") }}
+                        <button class="btn btn-primary" type="submit">{{ _('Add') }}</button>
+                    </div>
+                </form>
+
+                <ul class="admin-item-list">
+                    {% for tag in tags %}
+                        <li class="admin-item">
+                            <span>{{ tag.name }}</span>
+                            <form method="post" action="{{ url_for('tasks.admin_delete_tag', item_id=tag.id) }}">
+                                {{ delete_form.hidden_tag() }}
+                                <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ _('Delete tag') }}">
+                                    {{ _('Delete') }}
+                                </button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="admin-empty-item">{{ _('No tags have been added yet.') }}</li>
+                    {% endfor %}
+                </ul>
+            </article>
+        </section>
+
+        <section class="col-12 col-xl-4">
+            <article class="card admin-resource-card h-100">
+                <div class="admin-resource-heading">
+                    <div>
+                        <span class="admin-resource-kicker">{{ _('VEHICLE SPECIFICATIONS') }}</span>
+                        <h2>{{ _('Fuel types') }}</h2>
+                    </div>
+                    <span class="admin-resource-count">{{ gasoline_types|length }}</span>
+                </div>
+
+                <form method="post" action="{{ url_for('tasks.admin_add_gasoline_type') }}" class="admin-entry-form">
+                    {{ gasoline_form.hidden_tag() }}
+                    <label for="{{ gasoline_form.name.id }}">{{ _('Fuel type name') }}</label>
+                    <div class="admin-entry-row">
+                        {{ gasoline_form.name(class="form-control", placeholder=_("Example: Hybrid"), maxlength="255") }}
+                        <button class="btn btn-primary" type="submit">{{ _('Add') }}</button>
+                    </div>
+                </form>
+
+                <ul class="admin-item-list">
+                    {% for gasoline in gasoline_types %}
+                        <li class="admin-item">
+                            <span>{{ gasoline.type }}</span>
+                            <form method="post" action="{{ url_for('tasks.admin_delete_gasoline_type', item_id=gasoline.id) }}">
+                                {{ delete_form.hidden_tag() }}
+                                <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ _('Delete fuel type') }}">
+                                    {{ _('Delete') }}
+                                </button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="admin-empty-item">{{ _('No fuel types have been added yet.') }}</li>
+                    {% endfor %}
+                </ul>
+            </article>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,12 +1,17 @@
+import uuid
+from datetime import datetime
 from flask_login import current_user, login_user, logout_user, login_required
 from flask_jwt_extended import create_access_token
 from flask import flash, g, Blueprint, redirect, render_template, url_for, request, jsonify, session
 from flask_babel import gettext
-from app import login_manager, db
-from app.auth.models import User
-from app.auth.forms import LoginForm, RegisterForm, ChangeInformation, ChangeAddress, ChangePasswordForm
+from app import login_manager, db, config
+from app.auth.models import LangChoices, User, Roles
+from app.auth.forms import LoginForm, RegisterForm, ChangeInformation, ChangeAddress, ChangePasswordForm, LangForm
 from app.auth.helpers import authenticate
 from app.auth import operations
+from app.tasks import operations as file_operations
+from app.util.confirmation import generate_confirmation_token, confirm_token
+from werkzeug.utils import secure_filename
 
 authRoute = Blueprint('auth', __name__)
 
@@ -36,7 +41,9 @@ def register():
     if form.validate_on_submit():
         # Estos datos vienen de RegisterForm, que recibe el formulario HTML.
         username = form.username.data
+        email = form.email.data.strip()
         password = form.password.data
+        
 
         # Evita registrar dos usuarios con el mismo nombre.
         existing_user = User.query.filter_by(username=username).first()
@@ -49,10 +56,28 @@ def register():
                 active_form='register',
             )
 
+        existing_email = User.query.filter_by(email=email).first()
+        if existing_email:
+            flash(gettext('That email address is already registered. Please use another one.'), 'danger')
+            return render_template(
+                'user/index.html',
+                form=login_form,
+                register_form=form,
+                active_form='register',
+            )
+
         # User es el modelo SQLAlchemy que representa la tabla de usuarios.
         user = User(username=username, password=password)
+        user.email = email
+        user.first_name = form.first_name.data.strip()
+        user.last_name = form.last_name.data.strip()
+        user.role_id = Roles.query.filter_by(name='user').one().id
         db.session.add(user)
         db.session.commit()
+        
+        # TODO send email
+        token = generate_confirmation_token(user.email)
+        print(token)
 
         flash(gettext('Registration successful! You can now log in.'), 'success')
         return redirect(url_for('auth.login'))
@@ -95,7 +120,7 @@ def login():
         # Función de Flask-Login: guarda el usuario en la sesión.
         login_user(existing_user)
         session['user'] = existing_user.serialize
-        flash(gettext('You have succesfully logged in.'), 'succes')
+        flash(gettext('You have successfully logged in.'), 'success')
         return redirect(url_for('tasks.index'))
 
 
@@ -107,6 +132,27 @@ def login():
         register_form=register_form,
         active_form='login',
     )
+
+@authRoute.route('/confirm_email/<token>', methods=['GET'])
+@login_required
+def confirm_email(token):
+    print('ey')
+    try:
+        email = confirm_token(token)
+    except:
+        flash('Invalid Token')
+        return redirect(url_for('tasks.index'))
+
+    #En este punto el token es valido
+    user = User.query.filter_by(email=email).first()
+
+    user.email_confirmed = datetime.now()
+    operations.update(user)
+    session['user'] = user.serialize
+    
+    flash('User confirmed', 'success')
+    return redirect(url_for('tasks.index'))
+
 
 @authRoute.route('/logout')
 @login_required
@@ -156,6 +202,9 @@ def profile_edit():
 
     formPassword = ChangePasswordForm()
 
+    #Cambio de idioma
+    langform = LangForm()
+
     if request.method == 'GET':
         form.name.data = current_user.first_name
         form.lastname.data = current_user.last_name
@@ -166,6 +215,8 @@ def profile_edit():
         else:
             formAddress.address.data = current_user.address.address
 
+        langform.lang.data = current_user.lang.name if current_user.lang else 'EN'
+
     if form.validate_on_submit() and formPassword.validate_on_submit() and formAddress.validate_on_submit():
         email = form.email.data.strip()
         existing_user = User.query.filter(
@@ -173,18 +224,52 @@ def profile_edit():
             User.id != current_user.id,
         ).first()
         if existing_user:
-            form.email.errors.append(gettext('Este email ya está en uso.'))
+            form.email.errors.append(gettext('This email address is already in use.'))
         else:
-            operations.update(
-                id=current_user.id,
-                first_name=form.name.data.strip(),
-                last_name=form.lastname.data.strip(),
-                email=email,
-                address=formAddress.address.data.strip(),
-                username=formPassword.username.data.strip(),
-                password=formPassword.password.data.strip() if formPassword.password.data else None
-            )
-            flash(gettext('Profile updated successfully.'), 'success')
-            return redirect(url_for('auth.profile'))
+            avatar_file = form.avatar.data
+            if avatar_file and avatar_file.filename:
+                safe_filename = secure_filename(avatar_file.filename)
+                if not safe_filename or not config.allowed_extensions_name(safe_filename):
+                    form.avatar.errors.append(gettext('Choose a PNG, JPG or GIF image.'))
+                else:
+                    extension = safe_filename.rsplit('.', 1)[1].lower()
+                    filename = f'{uuid.uuid4().hex}.{extension}'
+                    avatar_document = file_operations.createDocument(
+                        filename=filename,
+                        extension=extension,
+                        file=avatar_file,
+                    )
+                    current_user.avatar = avatar_document
 
-    return render_template('user/profile_edit.html', changeInformation=form, changeAddress=formAddress, changePassword=formPassword)
+            if not form.avatar.errors:
+                operations.update(
+                    id=current_user.id,
+                    first_name=form.name.data.strip(),
+                    last_name=form.lastname.data.strip(),
+                    email=email,
+                    address=formAddress.address.data.strip(),
+                    username=formPassword.username.data.strip(),
+                    password=formPassword.password.data.strip() if formPassword.password.data else None
+                )
+                flash(gettext('Profile updated successfully.'), 'success')
+                return redirect(url_for('auth.profile'))
+
+
+    return render_template('user/profile_edit.html', changeInformation=form, changeAddress=formAddress, changePassword=formPassword, langform=langform)
+
+
+#-- IDIOMAS
+@authRoute.route('/lang', methods=('POST', ))
+@login_required
+def lang():
+    form = LangForm()
+
+    if form.validate_on_submit():
+        userAuth = operations.getById(session['user']['id'], True)
+        userAuth.lang = LangChoices[form.lang.data]
+        operations.update(userAuth)
+        flash(gettext('Language updated successfully.'), 'success')
+    else:
+        flash(gettext('Please select a valid language.'), 'danger')
+
+    return redirect(url_for('auth.profile'))

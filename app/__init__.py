@@ -1,10 +1,11 @@
 import os
 
+import click
 from flask import Flask, request
 from app.config import DevelopmentConfig
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
-from flask_login import LoginManager
+from flask_login import LoginManager, current_user
 from flask_restful import Api
 from flask_jwt_extended import JWTManager
 from flask_caching import Cache
@@ -43,9 +44,16 @@ jwt.init_app(app)
 
 #Babel
 def get_locale():
-    return request.accept_languages.best_match(['es', 'en'])
+    if current_user.is_authenticated and current_user.lang:
+        return current_user.lang.value
+
+    return request.accept_languages.best_match(['es', 'en']) or 'en'
 
 babel = Babel(app, locale_selector=get_locale)
+
+@app.context_processor
+def inject_locale():
+    return {'current_locale': str(get_locale())}
 
 
 #RestApi
@@ -61,6 +69,15 @@ from app.auth.controllers import authRoute
 from app.tasks.controllers import taskRoute
 app.register_blueprint(taskRoute)
 app.register_blueprint(authRoute)
+
+@app.cli.command('seed-demo')
+def seed_demo_command():
+    from app.demo_seed import seed_demo_data
+
+    seed_demo_data()
+    click.echo('Demo roles, users, catalog data, vehicles, and images are ready.')
+    click.echo('Initial passwords for newly created accounts: admin/admin123, user1/user123, user2/user123.')
+    click.echo('Existing account passwords are not changed. These demo credentials are for local development only.')
 
 #with app.app_context():
 #    db.create_all()

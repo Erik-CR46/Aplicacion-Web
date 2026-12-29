@@ -1,14 +1,22 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, send_from_directory
-from flask_login import login_required
+from flask import Blueprint, render_template, request, redirect, session, url_for, flash, abort, send_from_directory
+from flask_login import login_required, current_user
 from flask_babel import gettext
 from app.tasks import operations, forms, models as task_models
 from werkzeug.utils import secure_filename
 from app import app, config
 from app.auth import models as auth_models
+from app.util.decorators import admin_required
+from app.util.confirmation import generate_confirmation_token, confirm_token
 import os
 
 
 taskRoute = Blueprint('tasks', __name__, url_prefix='/tasks')
+
+
+def can_manage_task(task):
+    is_admin = current_user.role is not None and current_user.role.name == 'admin'
+    return task.user_id == current_user.id or is_admin
+
 
 @taskRoute.before_request
 @login_required
@@ -19,15 +27,30 @@ def before():
 @taskRoute.route('/')
 @login_required
 def index():
+    #print(generate_confirmation_token("a@gmail.com"))
+    #print(confirm_token("ImFAZ21haWwuY29tIg.azOkrg.lxmXcNtRNMs9L2G6gKo7SZEVl-A"))
+    token = generate_confirmation_token(current_user.email)
+    print(token)
+    task_list = operations.pagination(
+        page=request.args.get('page', 1, type=int),
+        user_id=current_user.id,
+    )
+    return render_template(
+        "dashboard/tasks/index.html",
+        task_list=task_list,
+        catalog_page=False,
+    )
 
-    #operations.create("Task")
-    #operations.update(1,"hola")
-    #print(operations.getById(2))
-    #print(operations.getAll())
-    #print(operations.delete(4))
-    #print(operations.pagination().items)
 
-    return render_template("dashboard/tasks/index.html", task_list= operations.pagination(request.args.get('page', 1, type=int)))
+@taskRoute.route('/catalog')
+@login_required
+def catalog():
+    task_list = operations.pagination(page=request.args.get('page', 1, type=int))
+    return render_template(
+        "dashboard/tasks/index.html",
+        task_list=task_list,
+        catalog_page=True,
+    )
 
 @taskRoute.route('/document/<int:id>')
 @login_required
@@ -58,20 +81,25 @@ def create():
             gasoline_type_id=form.gasoline.data,
         )
 
-        flash(gettext("The registry has been created successfully"), "success")
+        flash(gettext("Vehicle created successfully."), "success")
         return redirect(url_for('tasks.index'))
     return render_template("dashboard/tasks/create.html", form=form)
 
 @taskRoute.route('/delete/<int:id>')
 def delete(id:int):
+    task = operations.getById(id, show404=True)
+    if not can_manage_task(task):
+        abort(403)
     operations.deleteDocument(id)
     operations.delete(id)
-    flash(gettext('Task removed successfully!'), 'success')
+    flash(gettext('Vehicle deleted successfully.'), 'success')
     return redirect(url_for('tasks.index'))
 
 @taskRoute.route('/update/<int:id>', methods=['GET', 'POST'])
 def update(id:int):
     task = operations.getById(id, show404=True)
+    if not can_manage_task(task):
+        abort(403)
     form = forms.Task()
     form.brand.choices = [(brand.id, brand.name) for brand in task_models.Brand.query.all()]
     form.gasoline.choices = [(gas.id, gas.type) for gas in task_models.Gasoline.query.all()]
@@ -116,7 +144,7 @@ def update(id:int):
                 gasoline_type_id=form.gasoline.data,
             )
 
-        flash(gettext('Task updated successfully!'), 'success')
+        flash(gettext('Vehicle updated successfully.'), 'success')
 
         return redirect(url_for('tasks.index'))
 
@@ -127,6 +155,10 @@ def update(id:int):
 
 @taskRoute.route('/<int:id>/tag/add', methods=['POST'])
 def add_tag(id:int):
+    task = operations.getById(id, show404=True)
+    if not can_manage_task(task):
+        abort(403)
+
     formTag = forms.TaskTagAdd()
     formTag.tag.choices = [(tag.id, tag.name) for tag in task_models.Tag.query.all()]
 
@@ -138,9 +170,131 @@ def add_tag(id:int):
 
 @taskRoute.route('/<int:id>/tag/remove', methods=['POST'])
 def remove_tag(id:int):
+    task = operations.getById(id, show404=True)
+    if not can_manage_task(task):
+        abort(403)
+
     formTagRemove = forms.TaskTagRemove()
 
     if formTagRemove.validate_on_submit():
         operations.removeTag(id, formTagRemove.tag.data)
 
     return redirect(url_for('tasks.update', id=id))
+
+@taskRoute.route('/admin_panel')
+@admin_required
+def admin_panel():
+    brands = task_models.Brand.query.order_by(task_models.Brand.name).all()
+    tags = task_models.Tag.query.order_by(task_models.Tag.name).all()
+    gasoline_types = task_models.Gasoline.query.order_by(task_models.Gasoline.type).all()
+    counts = {
+        'users': auth_models.User.query.count(),
+        'vehicles': task_models.Task.query.count(),
+        'brands': len(brands),
+        'tags': len(tags),
+        'gasoline_types': len(gasoline_types),
+    }
+
+    return render_template(
+        'dashboard/admin_panel.html',
+        brand_form=forms.BrandForm(),
+        tag_form=forms.TagForm(),
+        gasoline_form=forms.GasolineForm(),
+        delete_form=forms.DeleteForm(),
+        brands=brands,
+        tags=tags,
+        gasoline_types=gasoline_types,
+        counts=counts,
+    )
+
+
+def _submit_admin_name_form(form_class, add_operation, success_message):
+    form = form_class()
+    if not form.validate_on_submit():
+        flash(gettext('Please enter a valid name.'), 'warning')
+        return redirect(url_for('tasks.admin_panel'))
+
+    try:
+        add_operation(form.name.data)
+    except ValueError as error:
+        flash(gettext(str(error)), 'warning')
+    else:
+        flash(gettext(success_message), 'success')
+
+    return redirect(url_for('tasks.admin_panel'))
+
+
+@taskRoute.route('/admin_panel/brands', methods=['POST'])
+@admin_required
+def admin_add_brand():
+    return _submit_admin_name_form(
+        forms.BrandForm,
+        operations.add_brandDB,
+        'Brand added successfully.',
+    )
+
+
+@taskRoute.route('/admin_panel/tags', methods=['POST'])
+@admin_required
+def admin_add_tag():
+    return _submit_admin_name_form(
+        forms.TagForm,
+        operations.add_tagDB,
+        'Tag added successfully.',
+    )
+
+
+@taskRoute.route('/admin_panel/gasoline-types', methods=['POST'])
+@admin_required
+def admin_add_gasoline_type():
+    return _submit_admin_name_form(
+        forms.GasolineForm,
+        operations.add_gasolineDB,
+        'Fuel type added successfully.',
+    )
+
+
+def _delete_admin_item(delete_operation, item_id, success_message, in_use_message):
+    form = forms.DeleteForm()
+    if not form.validate_on_submit():
+        flash(gettext('Invalid delete request.'), 'warning')
+        return redirect(url_for('tasks.admin_panel'))
+
+    if delete_operation(item_id):
+        flash(gettext(success_message), 'success')
+    else:
+        flash(gettext(in_use_message), 'warning')
+    return redirect(url_for('tasks.admin_panel'))
+
+
+@taskRoute.route('/admin_panel/brands/<int:item_id>/delete', methods=['POST'])
+@admin_required
+def admin_delete_brand(item_id):
+    return _delete_admin_item(
+        operations.delete_brandDB,
+        item_id,
+        'Brand deleted successfully.',
+        'This brand is assigned to vehicles and cannot be deleted.',
+    )
+
+
+@taskRoute.route('/admin_panel/tags/<int:item_id>/delete', methods=['POST'])
+@admin_required
+def admin_delete_tag(item_id):
+    return _delete_admin_item(
+        operations.delete_tagDB,
+        item_id,
+        'Tag deleted successfully.',
+        'This tag is assigned to vehicles and cannot be deleted.',
+    )
+
+
+@taskRoute.route('/admin_panel/gasoline-types/<int:item_id>/delete', methods=['POST'])
+@admin_required
+def admin_delete_gasoline_type(item_id):
+    return _delete_admin_item(
+        operations.delete_gasolineDB,
+        item_id,
+        'Fuel type deleted successfully.',
+        'This fuel type is assigned to vehicles and cannot be deleted.',
+    )

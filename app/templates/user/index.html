@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ current_locale }}">
 
 <head>
     <meta charset="UTF-8">
@@ -88,6 +88,30 @@
                         {{ register_form.username(class="auth-input", placeholder=_('Username'), autocomplete="username", aria_label=_('Username')) }}
                         <span aria-hidden="true">♟</span>
                         {% for error in register_form.username.errors %}
+                        <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="input-box">
+                        {{ register_form.email(class="auth-input", placeholder=_('Email'), autocomplete="email", aria_label=_('Email')) }}
+                        <span aria-hidden="true">@</span>
+                        {% for error in register_form.email.errors %}
+                        <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="input-box">
+                        {{ register_form.first_name(class="auth-input", placeholder=_('First name'), autocomplete="given-name", aria_label=_('First name')) }}
+                        <span aria-hidden="true">A</span>
+                        {% for error in register_form.first_name.errors %}
+                        <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="input-box">
+                        {{ register_form.last_name(class="auth-input", placeholder=_('Last name'), autocomplete="family-name", aria_label=_('Last name')) }}
+                        <span aria-hidden="true">A</span>
+                        {% for error in register_form.last_name.errors %}
                         <small class="field-error">{{ error }}</small>
                         {% endfor %}
                     </div>

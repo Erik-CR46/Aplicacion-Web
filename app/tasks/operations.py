@@ -64,8 +64,11 @@ def delete(id:int):
     db.session.delete(taskdb)
     db.session.commit()
 
-def pagination(page:int=1, per_page:int=10):
-    return models.Task.query.paginate(page=page, per_page=per_page)
+def pagination(page:int=1, per_page:int=10, user_id=None):
+    query = models.Task.query
+    if user_id is not None:
+        query = query.filter_by(user_id=user_id)
+    return query.paginate(page=page, per_page=per_page)
 
 
 def createDocument(filename:str, extension:str, file=None):
@@ -138,3 +141,78 @@ def removeTag(id:int, tag_id:int):
 def last_task():
     task = models.Task.query.order_by(models.Task.id.desc()).first()
     return task.id
+
+
+def add_brandDB(name:str):
+    name = name.strip()
+    if not name:
+        raise ValueError('Brand name cannot be empty.')
+    if models.Brand.query.filter_by(name=name).first():
+        raise ValueError('That brand already exists.')
+
+    brand = models.Brand(name=name)
+    db.session.add(brand)
+    db.session.commit()
+    db.session.refresh(brand)
+    return brand
+
+
+def delete_brandDB(brand_id: int):
+    brand = db.get_or_404(models.Brand, brand_id)
+    if models.Task.query.filter_by(brand_id=brand_id).first():
+        return False
+
+    db.session.delete(brand)
+    db.session.commit()
+    return True
+
+
+def add_tagDB(name: str):
+    name = name.strip()
+    if not name:
+        raise ValueError('Tag name cannot be empty.')
+    if models.Tag.query.filter_by(name=name).first():
+        raise ValueError('That tag already exists.')
+
+    tag = models.Tag(name=name)
+    db.session.add(tag)
+    db.session.commit()
+    db.session.refresh(tag)
+    return tag
+
+
+def delete_tagDB(tag_id: int):
+    tag = db.get_or_404(models.Tag, tag_id)
+    task_usage = db.session.query(models.task_tags.c.task_id).filter(
+        models.task_tags.c.tag_id == tag_id
+    ).first()
+    if task_usage:
+        return False
+
+    db.session.delete(tag)
+    db.session.commit()
+    return True
+
+
+def add_gasolineDB(name: str):
+    name = name.strip()
+    if not name:
+        raise ValueError('Fuel type cannot be empty.')
+    if models.Gasoline.query.filter_by(type=name).first():
+        raise ValueError('That fuel type already exists.')
+
+    gasoline = models.Gasoline(type=name)
+    db.session.add(gasoline)
+    db.session.commit()
+    db.session.refresh(gasoline)
+    return gasoline
+
+
+def delete_gasolineDB(gasoline_id: int):
+    gasoline = db.get_or_404(models.Gasoline, gasoline_id)
+    if models.Task.query.filter_by(gasoline_type_id=gasoline_id).first():
+        return False
+
+    db.session.delete(gasoline)
+    db.session.commit()
+    return True
