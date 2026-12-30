@@ -1,9 +1,10 @@
-from flask import Blueprint, render_template, request, redirect, session, url_for, flash, abort, send_from_directory
+from flask import Blueprint, render_template, request, redirect, session, url_for, flash, abort, send_from_directory, jsonify
+from sqlalchemy import func, or_
 from flask_login import login_required, current_user
 from flask_babel import gettext
 from app.tasks import operations, forms, models as task_models
 from werkzeug.utils import secure_filename
-from app import app, config
+from app import app, config, db
 from app.auth import models as auth_models
 from app.util.decorators import admin_required
 from app.util.confirmation import generate_confirmation_token, confirm_token
@@ -29,8 +30,8 @@ def before():
 def index():
     #print(generate_confirmation_token("a@gmail.com"))
     #print(confirm_token("ImFAZ21haWwuY29tIg.azOkrg.lxmXcNtRNMs9L2G6gKo7SZEVl-A"))
-    token = generate_confirmation_token(current_user.email)
-    print(token)
+    #token = generate_confirmation_token(current_user.email)
+    #print(token)
     task_list = operations.pagination(
         page=request.args.get('page', 1, type=int),
         user_id=current_user.id,
@@ -51,6 +52,125 @@ def catalog():
         task_list=task_list,
         catalog_page=True,
     )
+
+@taskRoute.route('/catalog/search')
+def catalog_search():
+    search_text = request.args.get('q', '').strip()
+    place = request.args.get('place', '').strip()
+    raw_brand_id = request.args.get('brand_id', '').strip()
+    raw_min_price = request.args.get('min_price', '').strip()
+    raw_max_price = request.args.get('max_price', '').strip()
+    raw_page = request.args.get('page', '1')
+
+    try:
+        brand_id = int(raw_brand_id) if raw_brand_id else None
+        min_price = int(raw_min_price) if raw_min_price else None
+        max_price = int(raw_max_price) if raw_max_price else None
+        page = int(raw_page)
+    except ValueError:
+        return jsonify(error='Los filtros deben contener valores válidos.'), 400
+
+    if page < 1 or (min_price is not None and min_price < 0):
+        return jsonify(error='El precio o la página no son válidos.'), 400
+
+    if (
+        min_price is not None
+        and max_price is not None
+        and min_price > max_price
+    ):
+        return jsonify(error='El precio mínimo no puede superar al máximo.'), 400
+
+    query = task_models.Task.query
+
+    if search_text:
+        pattern = f'%{search_text}%'
+        query = query.filter(
+            or_(
+                task_models.Task.model.ilike(pattern),
+                task_models.Task.brand.has(
+                    task_models.Brand.name.ilike(pattern)
+                ),
+            )
+        )
+
+    if place:
+        query = query.filter(task_models.Task.place == place)
+
+    if brand_id is not None:
+        query = query.filter(task_models.Task.brand_id == brand_id)
+
+    if min_price is not None:
+        query = query.filter(task_models.Task.price >= min_price)
+
+    if max_price is not None:
+        query = query.filter(task_models.Task.price <= max_price)
+
+    results = query.order_by(task_models.Task.id).paginate(
+        page=page,
+        per_page=10,
+        error_out=False,
+    )
+
+    places = (
+        db.session.query(task_models.Task.place)
+        .filter(
+            task_models.Task.place.isnot(None),
+            task_models.Task.place != '',
+        )
+        .distinct()
+        .order_by(task_models.Task.place)
+        .all()
+    )
+
+    maximum_price = (
+        db.session.query(func.max(task_models.Task.price)).scalar() or 0
+    )
+
+    return jsonify({
+        'items': [
+            {
+                'id': vehicle.id,
+                'model': vehicle.model,
+                'brand': vehicle.brand.name if vehicle.brand else None,
+                'price': vehicle.price,
+                'place': vehicle.place,
+                'image_url': (
+                    url_for('tasks.document', id=vehicle.document.id)
+                    if vehicle.document and vehicle.document.filename
+                    else None
+                ),
+                'edit_url': (
+                    url_for('tasks.update', id=vehicle.id)
+                    if can_manage_task(vehicle)
+                    else None
+                ),
+                'delete_url': (
+                    url_for('tasks.delete', id=vehicle.id)
+                    if can_manage_task(vehicle)
+                    else None
+                ),
+            }
+            for vehicle in results.items
+        ],
+        'options': {
+            'brands': [
+                {'id': brand.id, 'name': brand.name}
+                for brand in task_models.Brand.query.order_by(
+                    task_models.Brand.name
+                ).all()
+            ],
+            'places': [place_row[0] for place_row in places],
+        },
+        'price_bounds': {
+            'min': 0,
+            'max': maximum_price,
+        },
+        'pagination': {
+            'page': results.page,
+            'pages': results.pages,
+            'total': results.total,
+        },
+    })
 
 @taskRoute.route('/document/<int:id>')
 @login_required

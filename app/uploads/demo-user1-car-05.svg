@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="A3 Sportback 2022">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#edf5fb"/>
+    <stop offset="1" stop-color="#d5e3ed"/>
+  </linearGradient>
+  <linearGradient id="paint" x2="0" y2="1">
+    <stop stop-color="#383f4d"/>
+    <stop offset="1" stop-color="#172a3b"/>
+  </linearGradient>
+</defs>
+<rect width="640" height="360" rx="24" fill="url(#sky)"/>
+<circle cx="520" cy="82" r="38" fill="#fff" opacity=".65"/>
+<path d="M0 274h640v86H0z" fill="#c4d3dc"/>
+<path d="M75 246h41l35-75c11-24 31-38 58-38h148c29 0 49 11 67 36l56 77h37c15 0 26 12 26 27v21H92v-20c0-16 0-28 17-28Z" fill="url(#paint)"/>
+<path d="m173 208 21-44c4-9 12-14 23-14h69v58Zm131 0v-58h49c13 0 22 5 30 17l30 41Z" fill="#d9edf7"/>
+<path d="M82 246h440c13 0 22 9 22 22v8H77v-8c0-13 2-22 5-22Z" fill="#383f4d"/>
+<circle cx="181" cy="274" r="34" fill="#263747"/>
+<circle cx="181" cy="274" r="16" fill="#dce7ee"/>
+<circle cx="441" cy="274" r="34" fill="#263747"/>
+<circle cx="441" cy="274" r="16" fill="#dce7ee"/>
+<path d="M102 238h27m360 0h22" stroke="#f9d56e" stroke-width="9" stroke-linecap="round"/>
+<text x="320" y="333" text-anchor="middle" fill="#31495d" font-family="Arial, sans-serif" font-size="18" font-weight="700">A3 Sportback 2022</text>
+</svg>

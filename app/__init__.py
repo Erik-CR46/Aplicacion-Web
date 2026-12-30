@@ -1,7 +1,7 @@
 import os
 
 import click
-from flask import Flask, request
+from flask import Flask, redirect, request, url_for
 from app.config import DevelopmentConfig
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
@@ -84,4 +84,4 @@ def seed_demo_command():
 
 @app.route('/')
 def hello_world():
-    return {'hello':'world'}
+    return redirect(url_for('tasks.index'))

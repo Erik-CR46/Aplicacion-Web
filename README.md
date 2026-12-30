@@ -1,128 +1,72 @@
-# Aplicación Web - Gestión de Coches (Flask)
+# AutoGestión
 
-Aplicación web desarrollada con Flask que permite gestionar un listado de coches (CRUD: Crear, Leer, Actualizar, Eliminar).
+AutoGestión es una aplicación web creada con Flask para gestionar vehículos de una cuenta y consultar un catálogo compartido.
 
-> **Guía completa para entender la aplicación:** [documentacion/guia-facil.md](documentacion/guia-facil.md). Explica el recorrido desde que se pulsa un botón hasta que se consulta o guarda información, con palabras sencillas. Para el funcionamiento actual del proyecto, usa esa guía como referencia.
+Incluye autenticación, perfiles, roles de administrador y usuario, vehículos, marcas, ubicaciones, precios, combustible, etiquetas, archivos e imágenes, API REST y búsqueda dinámica del catálogo.
 
----
+## Funciones principales
 
-## Estructura del Proyecto
+- Registrar usuarios e iniciar sesión.
+- Crear, editar y eliminar vehículos propios.
+- Consultar todos los vehículos desde el catálogo.
+- Buscar por modelo o marca.
+- Filtrar por marca, ubicación y rango de precios.
+- Navegar entre páginas de resultados sin recargar la página.
+- Administrar marcas, etiquetas y tipos de combustible.
+- Cargar datos de demostración mediante una semilla.
 
-```
-Aplicacion-Web/
-├── app/
-│   ├── __init__.py          # Inicialización de Flask, SQLAlchemy y Flask-Migrate
-│   ├── config.py            # Configuración de la app (base de datos, debug, etc.)
-│   ├── tasks/
-│   │   ├── __init__.py      # Marca el directorio como paquete Python
-│   │   ├── controllers.py   # Rutas/endpoints de la aplicación (Blueprint)
-│   │   ├── models.py        # Modelo de base de datos (tabla 'coches')
-│   │   ├── operations.py    # Lógica de negocio (CRUD contra la base de datos)
-│   │   └── forms.py         # Formularios con validación (Flask-WTF)
-│   ├── templates/
-│   │   ├── base.html        # Plantilla base HTML (layout compartido)
-│   │   └── tasks/
-│   │       ├── index.html   # Vista del listado de coches
-│   │       ├── create.html  # Formulario para crear un coche
-│   │       └── update.html  # Formulario para editar un coche
-│   └── util/
-│       ├── __init__.py
-│       └── template_filter.py  # Filtros personalizados para Jinja2
-├── migrations/              # Migraciones de base de datos (Flask-Migrate/Alembic)
-├── run.py                   # Punto de entrada para ejecutar la aplicación
-├── requirements.txt         # Dependencias Python del proyecto
-└── README.md
-```
+## Tecnologías
 
----
+| Tecnología | Uso |
+|---|---|
+| Python | Lógica del servidor |
+| Flask | Rutas, sesiones y respuestas HTTP |
+| Flask-SQLAlchemy / SQLAlchemy | Acceso a la base de datos |
+| SQLite | Base de datos local predeterminada |
+| Flask-Migrate / Alembic | Migraciones de tablas |
+| Flask-Login | Inicio y cierre de sesión |
+| Flask-WTF / WTForms | Formularios y validación |
+| Flask-JWT-Extended | Tokens JWT de la API |
+| Jinja | Plantillas HTML |
+| Bootstrap | Diseño visual |
+| JavaScript | Búsqueda asincrónica y actualización del DOM |
+| Fetch API | Solicitudes HTTP desde el navegador |
 
-## Qué hace cada archivo
+## Ejecución en Windows
 
-### `run.py`
-Punto de entrada de la aplicación. Importa la instancia de Flask y la ejecuta.
+Desde PowerShell, dentro de la carpeta del proyecto:
 
-### `app/__init__.py`
-Inicializa la aplicación Flask y configura:
-- **SQLAlchemy**: ORM para interactuar con la base de datos.
-- **Flask-Migrate**: Gestión de migraciones (cambios en el esquema de la BD sin perder datos).
-- Registra el Blueprint de rutas (`taskRoute`).
-
-### `app/config.py`
-Contiene las clases de configuración:
-- **DevelopmentConfig**: Usa SQLite por defecto (sin instalación externa). Incluye opción comentada para MySQL.
-- **ProductionConfig**: Para despliegue en producción.
-
-### `app/tasks/models.py`
-Define el modelo `Task` que mapea a la tabla `coches` en la base de datos:
-- `id`: Clave primaria (entero, autoincremental).
-- `model`: Nombre/modelo del coche (texto, máx 255 caracteres).
-
-### `app/tasks/controllers.py`
-Define las rutas HTTP usando un Blueprint (`/tasks`):
-- `GET /tasks/` → Muestra el listado de coches.
-- `GET/POST /tasks/create` → Formulario para crear un coche nuevo.
-- `GET /tasks/delete/<id>` → Elimina un coche por ID.
-- `GET/POST /tasks/update/<id>` → Formulario para editar un coche.
-
-### `app/tasks/operations.py`
-Lógica de negocio que interactúa con la base de datos:
-- `getById(id)`: Obtiene un coche por su ID.
-- `getAll()`: Obtiene todos los coches.
-- `create(name)`: Crea un nuevo coche.
-- `update(id, name)`: Actualiza el nombre de un coche.
-- `delete(id)`: Elimina un coche.
-- `pagination(page, per_page)`: Obtiene coches con paginación.
-
-### `app/tasks/forms.py`
-Formulario de Flask-WTF con validación:
-- Campo `name`: Obligatorio (validador `InputRequired`).
-
-### `migrations/`
-Carpeta gestionada por Flask-Migrate. Contiene las migraciones de la base de datos (historial de cambios en el esquema).
-
----
-
-## Instalación y Ejecución
-
-### 1. Clonar el repositorio
-
-```bash
-git clone <url-del-repositorio>
-cd Aplicacion-Web
-```
-
-### 2. Crear y activar entorno virtual
-
-```bash
-# Crear entorno virtual
-python -m venv venv
-
-# Activar (Windows PowerShell)
-.\venv\Scripts\Activate.ps1
-
-# Activar (Windows CMD)
-.\venv\Scripts\activate.bat
-
-# Activar (Linux/Mac)
-source venv/bin/activate
-```
-
-### 3. Instalar dependencias
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Inicializar la base de datos
-
-```bash
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 flask db upgrade
 flask seed-demo
+python run.py
 ```
 
-Esto crea la estructura de SQLite y carga los datos de ejemplo: roles `admin` y `user`, cuentas `admin`, `user1` y `user2`, y 10 coches ilustrados para cada cuenta. El comando `seed-demo` solo acepta un archivo SQLite dentro de `instance/`; no añade estos datos a MySQL ni a una base de datos fuera de esa carpeta.
+Abre `http://localhost:5000/tasks/catalog`.
 
-Credenciales iniciales de las cuentas creadas por el comando:
+Si ya creaste el entorno virtual, solo tendrás que activarlo:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python run.py
+```
+
+## Datos de demostración
+
+El comando `flask seed-demo` crea o reutiliza datos de ejemplo:
+
+- Roles `admin` y `user`.
+- Usuario `admin`.
+- Usuarios `user1` y `user2`.
+- Marcas, tipos de combustible y etiquetas.
+- Diez vehículos asociados a cada usuario.
+- Una imagen SVG de demostración para cada vehículo.
+
+Credenciales iniciales:
 
 | Usuario | Contraseña |
 |---|---|
@@ -130,79 +74,142 @@ Credenciales iniciales de las cuentas creadas por el comando:
 | `user1` | `user123` |
 | `user2` | `user123` |
 
-Son credenciales públicas de demostración, únicamente para desarrollo local. El comando no cambia la contraseña de una cuenta que ya existía.
+Estas contraseñas son públicas y solo deben usarse en desarrollo.
 
-### 5. Ejecutar la aplicación
+El comando no cambia contraseñas existentes. Puede ejecutarse varias veces sin duplicar los vehículos y usuarios demo.
 
-```bash
+## Requisitos previos
+
+La semilla solo acepta una base SQLite local dentro de `instance/`.
+
+Antes de ejecutar la semilla:
+
+```powershell
+flask db upgrade
+```
+
+Si aparecen tablas nuevas pendientes, primero aplica las migraciones.
+
+Si ves el error de tablas inexistentes, ejecuta `flask db upgrade` y vuelve a intentar `flask seed-demo`.
+
+## Base de datos
+
+La configuración predeterminada está en `app/config.py`.
+
+SQLite se utiliza por defecto mediante:
+
+```text
+instance/app.db
+```
+
+Para usar otra base, puedes configurar `DATABASE_URL` antes de arrancar la aplicación:
+
+```powershell
+$env:DATABASE_URL="sqlite:///C:/ruta/app.db"
 python run.py
 ```
 
-La app estará disponible en: **http://localhost:5000/tasks/**
+La semilla no permitirá guardar datos demo en una base MySQL o SQLite fuera de `instance/`.
 
----
+## Comandos útiles
 
-## Configuración de Base de Datos
+Ejecutar la aplicación:
 
-### SQLite (por defecto)
-
-No requiere instalación externa. Se crea un archivo `app.db` automáticamente. Ideal para desarrollo y pruebas.
-
-### MySQL (opcional)
-
-Si prefieres usar MySQL:
-
-1. Instala MySQL Server en tu máquina.
-2. Crea la base de datos:
-   ```sql
-   CREATE DATABASE concesionario;
-   ```
-3. Instala el conector Python:
-   ```bash
-   pip install pymysql
-   ```
-4. Edita `app/config.py`: comenta la línea de SQLite y descomenta la de MySQL (ajustando usuario y contraseña según tu configuración).
-5. Ejecuta las migraciones:
-   ```bash
-   flask db upgrade
-   ```
-
-### Usando variable de entorno
-
-También puedes configurar la base de datos sin tocar el código:
-
-```bash
-# Windows PowerShell
-$env:DATABASE_URL="mysql+pymysql://usuario:contraseña@localhost:3306/concesionario"
-
-# Linux/Mac
-export DATABASE_URL="mysql+pymysql://usuario:contraseña@localhost:3306/concesionario"
+```powershell
+python run.py
 ```
 
----
+Verificar las rutas:
 
-## Tecnologías Utilizadas
-
-| Tecnología | Propósito |
-|------------|-----------|
-| **Flask** | Framework web (micro-framework Python) |
-| **Flask-SQLAlchemy** | ORM para base de datos |
-| **Flask-Migrate** | Migraciones de esquema de BD |
-| **Flask-WTF** | Formularios con validación |
-| **SQLite** | Base de datos por defecto (fichero local) |
-| **Jinja2** | Motor de plantillas HTML (incluido con Flask) |
-
----
-
-## Dependencias principales
-
-```
-flask
-flask-sqlalchemy
-flask-migrate
-flask-wtf
-pymysql          # Solo necesario si usas MySQL
+```powershell
+flask routes
 ```
 
+Aplicar migraciones:
 
-python -c "import sqlite3; conn = sqlite3.connect('instance/app.db'); cursor = conn.execute('SELECT * FROM coches'); print(cursor.fetchall())"
+```powershell
+flask db upgrade
+```
+
+Crear una nueva migración después de cambiar modelos:
+
+```powershell
+flask db migrate -m "descripcion del cambio"
+flask db upgrade
+```
+
+Ejecutar pruebas:
+
+```powershell
+python -m pytest
+```
+
+Cargar datos demo:
+
+```powershell
+flask seed-demo
+```
+
+## Rutas principales
+
+| Ruta | Método | Uso |
+|---|---|---|
+| `/tasks/` | GET | Vehículos del usuario |
+| `/tasks/catalog` | GET | Catálogo completo |
+| `/tasks/catalog/search` | GET | Catálogo filtrado en formato JSON |
+| `/tasks/create` | GET, POST | Crear un vehículo |
+| `/tasks/update/<id>` | GET, POST | Editar un vehículo |
+| `/tasks/delete/<id>` | GET | Eliminar un vehículo |
+| `/tasks/admin_panel` | GET | Administración |
+| `/login` | GET, POST | Iniciar sesión |
+| `/register` | GET, POST | Crear una cuenta |
+| `/logout` | GET | Cerrar sesión |
+
+## Flujo del buscador dinámico
+
+1. Jinja dibuja el formulario y las tarjetas iniciales desde `app/templates/dashboard/tasks/index.html`.
+2. La plantilla carga `app/assets/catalog.js`.
+3. JavaScript lee los controles por su `id`.
+4. Al cambiar un control, JavaScript crea parámetros como `q`, `brand_id`, `place`, `min_price` y `max_price`.
+5. `fetch()` solicita `/tasks/catalog/search` sin recargar la página.
+6. `catalog_search()` en `app/tasks/controllers.py` convierte los parámetros a valores Python y aplica filtros SQLAlchemy.
+7. Flask devuelve `jsonify({...})`, que convierte el resultado a JSON.
+8. `catalog.js` interpreta el JSON y reemplaza las tarjetas y la paginación.
+
+### Ejemplo de búsqueda
+
+```text
+/tasks/catalog/search?q=Demo&brand_id=1&place=Madrid&min_price=10000&max_price=30000&page=1
+```
+
+- `q`: texto buscado en modelo o marca.
+- `brand_id`: identificador de marca.
+- `place`: ubicación exacta.
+- `min_price`: precio mínimo.
+- `max_price`: precio máximo.
+- `page`: página solicitada.
+
+## Estructura
+
+```text
+Aplicacion-Web/
+├── app/
+│   ├── assets/                 CSS e JavaScript
+│   ├── auth/                   Usuarios, roles y perfil
+│   ├── api/                    Recursos REST
+│   ├── tasks/                  Vehículos y catálogo
+│   ├── templates/              Plantillas Jinja
+│   └── tests/                  Pruebas pytest
+├── documentacion/
+│   └── guia-facil.md
+├── migrations/                 Migraciones de base de datos
+├── instance/                   Base SQLite local y archivos
+├── app/demo_seed.py            Datos de demostración
+├── run.py                      Arranque del servidor
+├── requirements.txt
+└── README.md
+```
+
+## Documentación de estudio
+
+La guía detallada está en [documentacion/guia-facil.md](documentacion/guia-facil.md).

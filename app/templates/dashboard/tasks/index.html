@@ -52,61 +52,114 @@
                     <p class="fleet-muted">{{ _('Showing %(shown)s of %(total)s', shown=task_list.items|length, total=task_list.total) }}</p>
                 </div>
             </div>
+            
+            {% if catalog_page %}
+            <form id="catalog-filters" data-search-url="{{ url_for('tasks.catalog_search') }}" class="card mb-4">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="catalog-query" class="form-label">Buscar</label>
+                        <input id="catalog-query" class="form-control" type="search"
+                            placeholder="Modelo o marca">
+                    </div>
 
-            {% if task_list.items %}
-            <div class="row g-3">
-                {% for i in task_list %}
-                <div class="col-12 col-md-6 col-xl-4">
-                    <article class="card vehicle-card h-100">
-                        <div class="vehicle-illustration" aria-hidden="true">
-                            {% if i.document and i.document.filename %}
-                                <img src="{{ url_for('tasks.document', id=i.document.id) }}" alt="{{ i.model }}" class="vehicle-photo">
-                            {% else %}
-                                <span class="vehicle-illustration-label">{{ i.brand.name }}</span>
-                                <svg viewBox="0 0 240 100" focusable="false">
-                                    <path d="M35 64h14l12-23c3-6 8-9 15-9h72c7 0 12 3 16 9l15 23h13c6 0 10 4 10 10v8h-15a17 17 0 0 1-33 0H87a17 17 0 0 1-33 0H39c-7 0-11-5-11-11v-1c0-4 3-6 7-6Z"/>
-                                    <path class="vehicle-window" d="m69 59 8-16c1-3 4-5 8-5h27v21Zm51 0V38h27c4 0 7 2 9 5l11 16Z"/>
-                                    <circle cx="70" cy="82" r="10"/>
-                                    <circle cx="170" cy="82" r="10"/>
-                                </svg>
-                            {% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="catalog-brand" class="form-label">Marca</label>
+                            <select id="catalog-brand" class="form-select">
+                                <option value="">Todas las marcas</option>
+                            </select>
                         </div>
 
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start gap-2">
-                                <div>
-                                    <p class="vehicle-brand">{{ i.brand.name }}</p>
-                                    <h3 class="vehicle-model">{{ i.model }}</h3>
-                                </div>
-                                <span class="vehicle-id">#{{ i.id }}</span>
+                        <div class="col-md-6">
+                            <label for="catalog-place" class="form-label">Ubicación</label>
+                            <select id="catalog-place" class="form-select">
+                                <option value="">Todas las ubicaciones</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label for="catalog-min-price" class="form-label">
+                            Precio mínimo: <output id="catalog-min-value">0</output>
+                        </label>
+                        <input id="catalog-min-price" class="form-range" type="range"
+                            min="0" max="0" value="0" disabled>
+                    </div>
+
+                    <div class="mt-3">
+                        <label for="catalog-max-price" class="form-label">
+                            Precio máximo: <output id="catalog-max-value">0</output>
+                        </label>
+                        <input id="catalog-max-price" class="form-range" type="range"
+                            min="0" max="0" value="0" disabled>
+                    </div>
+                </div>
+            </form>
+
+            <p id="catalog-status" role="status" aria-live="polite"></p>
+            {% endif %}
+            
+            <div id="catalog-results">
+                {% if task_list.items %}
+                <div class="row g-3">
+                    {% for i in task_list %}
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <article class="card vehicle-card h-100">
+                            <div class="vehicle-illustration" aria-hidden="true">
+                                {% if i.document and i.document.filename %}
+                                    <img src="{{ url_for('tasks.document', id=i.document.id) }}" alt="{{ i.model }}" class="vehicle-photo">
+                                {% else %}
+                                    <span class="vehicle-illustration-label">{{ i.brand.name }}</span>
+                                    <svg viewBox="0 0 240 100" focusable="false">
+                                        <path d="M35 64h14l12-23c3-6 8-9 15-9h72c7 0 12 3 16 9l15 23h13c6 0 10 4 10 10v8h-15a17 17 0 0 1-33 0H87a17 17 0 0 1-33 0H39c-7 0-11-5-11-11v-1c0-4 3-6 7-6Z"/>
+                                        <path class="vehicle-window" d="m69 59 8-16c1-3 4-5 8-5h27v21Zm51 0V38h27c4 0 7 2 9 5l11 16Z"/>
+                                        <circle cx="70" cy="82" r="10"/>
+                                        <circle cx="170" cy="82" r="10"/>
+                                    </svg>
+                                {% endif %}
                             </div>
 
-                            {% if i.user_id == current_user.id or (current_user.role and current_user.role.name == 'admin') %}
-                                <div class="vehicle-card-actions">
-                                    <a class="btn btn-primary btn-sm" href="{{ url_for('tasks.update', id=i.id) }}">{{ _('Edit') }}</a>
-                                    <a class="btn btn-outline-danger btn-sm" href="{{ url_for('tasks.delete', id=i.id) }}">{{ _('Delete') }}</a>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <p class="vehicle-brand">{{ i.brand.name }}</p>
+                                        <h3 class="vehicle-model">{{ i.model }}</h3>
+                                    </div>
+                                    <span class="vehicle-id">#{{ i.id }}</span>
                                 </div>
-                            {% endif %}
-                        </div>
-                    </article>
-                </div>
-                {% endfor %}
-            </div>
-            {% else %}
-            <div class="card fleet-empty-state">
-                <div class="card-body">
-                    <div class="fleet-empty-icon" aria-hidden="true">⌁</div>
-                    <h3>{{ _('No vehicles yet') }}</h3>
-                    <p class="fleet-muted">{{ _('Add your first vehicle to start organizing your collection.') }}</p>
-                    <a class="btn btn-primary fleet-primary-button" href="{{ url_for('tasks.create') }}">{{ _('Add vehicle') }}</a>
-                </div>
-            </div>
-            {% endif %}
 
-            <div class="fleet-pagination">
-                {{ m_pagination(task_list) }}
+                                {% if i.user_id == current_user.id or (current_user.role and current_user.role.name == 'admin') %}
+                                    <div class="vehicle-card-actions">
+                                        <a class="btn btn-primary btn-sm" href="{{ url_for('tasks.update', id=i.id) }}">{{ _('Edit') }}</a>
+                                        <a class="btn btn-outline-danger btn-sm" href="{{ url_for('tasks.delete', id=i.id) }}">{{ _('Delete') }}</a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </article>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="card fleet-empty-state">
+                    <div class="card-body">
+                        <div class="fleet-empty-icon" aria-hidden="true">⌁</div>
+                        <h3>{{ _('No vehicles yet') }}</h3>
+                        <p class="fleet-muted">{{ _('Add your first vehicle to start organizing your collection.') }}</p>
+                        <a class="btn btn-primary fleet-primary-button" href="{{ url_for('tasks.create') }}">{{ _('Add vehicle') }}</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div id="catalog-pagination" class="fleet-pagination">
+                {{ m_pagination(task_list, 'tasks.catalog' if catalog_page else 'tasks.index') }}
             </div>
         </section>
     </div>
 </div>
+
+{% if catalog_page %}
+<script src="{{ url_for('static', filename='catalog.js') }}" defer></script>
+{% endif %}
+
 {% endblock %}
