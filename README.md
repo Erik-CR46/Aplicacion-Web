@@ -200,8 +200,6 @@ Aplicacion-Web/
 │   ├── tasks/                  Vehículos y catálogo
 │   ├── templates/              Plantillas Jinja
 │   └── tests/                  Pruebas pytest
-├── documentacion/
-│   └── guia-facil.md
 ├── migrations/                 Migraciones de base de datos
 ├── instance/                   Base SQLite local y archivos
 ├── app/demo_seed.py            Datos de demostración
@@ -209,7 +207,3 @@ Aplicacion-Web/
 ├── requirements.txt
 └── README.md
 ```
-
-## Documentación de estudio
-
-La guía detallada está en [documentacion/guia-facil.md](documentacion/guia-facil.md).
