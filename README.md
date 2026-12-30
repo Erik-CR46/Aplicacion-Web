@@ -2,8 +2,6 @@
 
 Aplicación web desarrollada con Flask que permite gestionar un listado de coches (CRUD: Crear, Leer, Actualizar, Eliminar).
 
-> **Guía completa para entender la aplicación:** [documentacion/guia-facil.md](documentacion/guia-facil.md). Explica el recorrido desde que se pulsa un botón hasta que se consulta o guarda información, con palabras sencillas. Para el funcionamiento actual del proyecto, usa esa guía como referencia.
-
 ---
 
 ## Estructura del Proyecto
@@ -203,6 +201,3 @@ flask-migrate
 flask-wtf
 pymysql          # Solo necesario si usas MySQL
 ```
-
-
-python -c "import sqlite3; conn = sqlite3.connect('instance/app.db'); cursor = conn.execute('SELECT * FROM coches'); print(cursor.fetchall())"
